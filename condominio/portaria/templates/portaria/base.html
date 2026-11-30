@@ -9,11 +9,11 @@
 </head>
 <body>
 <header class="topbar">
-<a class="brand" href="{% url 'portaria:index' %}">
+<a class="brand" href="{% url 'portaria:pagina_inicial' %}">
 <div>Portaria <small>Condomínio</small></div>
 </a>
 <nav class="menu">
-<a class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}" href="{% url 'portaria:index' %}">Início</a>
+<a class="{% if request.resolver_match.url_name == 'pagina_inicial' %}active{% endif %}" href="{% url 'portaria:pagina_inicial' %}">Início</a>
 <a class="{% if request.resolver_match.url_name == 'verificacao_entradas' %}active{% endif %}" href="{% url 'portaria:verificacao_entradas' %}">Entradas</a>
 <a class="{% if request.resolver_match.url_name == 'registro_ocorrencias' %}active{% endif %}"href="{% url 'portaria:registro_ocorrencias' %}">Ocorrências</a>
 <a class="{% if request.resolver_match.url_name == 'cadastro_morador' %}active{% endif %}" href="{% url 'portaria:cadastro_morador' %}">Moradores</a>

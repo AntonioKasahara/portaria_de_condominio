@@ -1,15 +1,109 @@
-<!DOCTYPE html>
-<html lang="pt">
-<head>
-    <meta charset="UTF-8">
-    <title>Cadastro de Moradores</title>
-</head>
-<body>
-    <!--Link para a página inicial-->
-    <p>Selecione uma opção abaixo:</p>
-    <a href="{% url 'pagina_inicial' %}">Voltar para a página inicial</a>
-    
-    <h1>Página de Cadastro de Moradores</h1>
-    <p>O sistema está funcionando corretamente!</p>
-</body>
-</html>
+{% extends "portaria/base.html" %}
+{% load static %}
+
+{% block title %}Cadastro de Morador{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <span class="tag">Base do condomínio</span>
+        <h1>Cadastro de <span>Moradores</span></h1>
+        <p>Cadastre e consulte os moradores, suas unidades e veículos autorizados.</p>
+        <div class="quick">
+            <a href="{% url 'portaria:pagina_inicial' %}">Voltar para a página inicial</a>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="section-title">
+        <div>
+            <h2>Novo morador</h2>
+            <small>Preencha os dados para liberar o cadastro</small>
+        </div>
+    </div>
+
+    <article class="card card--entradas">
+        <form method="post">
+            {% csrf_token %}
+            <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                <div>
+                    <label for="nome"><strong>Nome completo</strong></label><br>
+                    <input type="text" id="nome" name="nome" placeholder="Ex: Roberto Almeida" required style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
+                </div>
+
+                <div>
+                    <label for="documento"><strong>CPF / RG</strong></label><br>
+                    <input type="text" id="documento" name="documento" placeholder="Ex: 000.000.000-00" required style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
+                </div>
+
+                <div>
+                    <label for="unidade"><strong>Bloco / Apartamento</strong></label><br>
+                    <input type="text" id="unidade" name="unidade" placeholder="Ex: Bloco A - Apto 301" required style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
+                </div>
+
+                <div>
+                    <label for="telefone"><strong>Telefone / WhatsApp</strong></label><br>
+                    <input type="text" id="telefone" name="telefone" placeholder="Ex: (91) 99999-0000" required style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
+                </div>
+
+                <div>
+                    <label for="tipo_morador"><strong>Vínculo</strong></label><br>
+                    <select id="tipo_morador" name="tipo_morador" required style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
+                        <option value="Proprietário">Proprietário</option>
+                        <option value="Inquilino">Inquilino</option>
+                        <option value="Dependente">Dependente</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="placa_veiculo"><strong>Placa do veículo</strong></label><br>
+                    <input type="text" id="placa_veiculo" name="placa_veiculo" placeholder="Ex: ABC-1D23 (opcional)" style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
+                </div>
+            </div>
+
+            <div style="margin-top: 1.2rem;">
+                <button type="submit" style="padding: 0.7rem 1.4rem; cursor: pointer;">Cadastrar morador</button>
+            </div>
+        </form>
+    </article>
+</section>
+
+<section style="margin-top: 2rem;">
+    <div class="section-title">
+        <div>
+            <h2>Moradores cadastrados</h2>
+            <small>Lista de residentes ativos no sistema</small>
+        </div>
+    </div>
+
+    <article class="card">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 1px solid #ddd;">
+                    <th style="padding: 0.75rem;">Nome</th>
+                    <th style="padding: 0.75rem;">Unidade</th>
+                    <th style="padding: 0.75rem;">Vínculo</th>
+                    <th style="padding: 0.75rem;">Telefone</th>
+                    <th style="padding: 0.75rem;">Veículo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for morador in moradores %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 0.75rem;"><strong>{{ morador.nome }}</strong></td>
+                    <td style="padding: 0.75rem;">{{ morador.unidade }}</td>
+                    <td style="padding: 0.75rem;"><span class="pill">{{ morador.tipo_morador }}</span></td>
+                    <td style="padding: 0.75rem;">{{ morador.telefone }}</td>
+                    <td style="padding: 0.75rem;">{{ morador.placa_veiculo }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="padding: 1rem; text-align: center;">Nenhum morador cadastrado até o momento.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </article>
+</section>
+{% endblock %}

@@ -1,15 +1,116 @@
-<!DOCTYPE html>
-<html lang="pt">
-<head>
-    <meta charset="UTF-8">
-    <title>Cadastro de Entregas</title>
-</head>
-<body>
-        <!--Link para a página inicial-->
-    <p>Selecione uma opção abaixo:</p>
-    <a href="{% url 'pagina_inicial' %}">Voltar para a página inicial</a>
+{% extends "portaria/base.html" %}
+{% load static %}
 
-    <h1>Página de Cadastro de Entregas</h1>
-    <p>O sistema está funcionando corretamente!</p>
-</body>
-</html>
+{% block title %}Cadastro de Entregas{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <span class="tag">Encomendas e correspondências</span>
+        <h1>Cadastro de <span>Entregas</span></h1>
+        <p>Registre pacotes recebidos na portaria e acompanhe as retiradas pelos moradores.</p>
+        <div class="quick">
+            <a href="{% url 'portaria:pagina_inicial' %}">Voltar para a página inicial</a>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="section-title">
+        <div>
+            <h2>Registrar nova entrega</h2>
+            <small>Informe os dados do destinatário e do pacote</small>
+        </div>
+    </div>
+
+    <article class="card card--entregas">
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="acao" value="registrar_entrega">
+            <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                <div>
+                    <label for="destinatario"><strong>Destinatário (Morador)</strong></label><br>
+                    <input type="text" id="destinatario" name="destinatario" placeholder="Ex: João Oliveira" required style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
+                </div>
+
+                <div>
+                    <label for="unidade"><strong>Bloco / Apartamento</strong></label><br>
+                    <input type="text" id="unidade" name="unidade" placeholder="Ex: Bloco B - Apto 205" required style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
+                </div>
+
+                <div>
+                    <label for="tipo_volume"><strong>Tipo / Transportadora</strong></label><br>
+                    <select id="tipo_volume" name="tipo_volume" required style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
+                        <option value="Caixa / Pacote">Caixa / Pacote</option>
+                        <option value="Envelope / Carta">Envelope / Carta</option>
+                        <option value="Delivery / Mercado">Delivery / Mercado</option>
+                        <option value="Outro">Outro</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="codigo_rastreio"><strong>Código / Identificação</strong></label><br>
+                    <input type="text" id="codigo_rastreio" name="codigo_rastreio" placeholder="Ex: BR123456789 (opcional)" style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
+                </div>
+            </div>
+
+            <div style="margin-top: 1.2rem;">
+                <button type="submit" style="padding: 0.7rem 1.4rem; cursor: pointer;">Registrar entrega</button>
+            </div>
+        </form>
+    </article>
+</section>
+
+<section style="margin-top: 2rem;">
+    <div class="section-title">
+        <div>
+            <h2>Entregas na portaria</h2>
+            <small>Pacotes aguardando retirada ou já entregues</small>
+        </div>
+    </div>
+
+    <article class="card">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 1px solid #ddd;">
+                    <th style="padding: 0.75rem;">Recebido às</th>
+                    <th style="padding: 0.75rem;">Destinatário</th>
+                    <th style="padding: 0.75rem;">Unidade</th>
+                    <th style="padding: 0.75rem;">Tipo</th>
+                    <th style="padding: 0.75rem;">Código</th>
+                    <th style="padding: 0.75rem;">Status</th>
+                    <th style="padding: 0.75rem;">Ação</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entrega in entregas %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 0.75rem;">{{ entrega.horario }}</td>
+                    <td style="padding: 0.75rem;">{{ entrega.destinatario }}</td>
+                    <td style="padding: 0.75rem;">{{ entrega.unidade }}</td>
+                    <td style="padding: 0.75rem;"><span class="pill">{{ entrega.tipo_volume }}</span></td>
+                    <td style="padding: 0.75rem;">{{ entrega.codigo_rastreio }}</td>
+                    <td style="padding: 0.75rem;"><strong>{{ entrega.status }}</strong></td>
+                    <td style="padding: 0.75rem;">
+                        {% if entrega.status != "Entregue" %}
+                        <form method="post" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="acao" value="marcar_entregue">
+                            <input type="hidden" name="entrega_id" value="{{ entrega.id }}">
+                            <button type="submit" style="padding: 0.4rem 0.8rem; cursor: pointer;">Marcar como Entregue</button>
+                        </form>
+                        {% else %}
+                        <span>Concluída</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="padding: 1rem; text-align: center;">Nenhuma entrega registrada até o momento.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </article>
+</section>
+{% endblock %}

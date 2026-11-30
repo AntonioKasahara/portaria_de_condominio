@@ -1,15 +1,105 @@
-<!DOCTYPE html>
-<html lang="pt">
-<head>
-    <meta charset="UTF-8">
-    <title>Registro de Ocorrências</title>
-</head>
-<body>
-        <!--Link para a página inicial-->
-    <p>Selecione uma opção abaixo:</p>
-    <a href="{% url 'pagina_inicial' %}">Voltar para a página inicial</a>
+{% extends "portaria/base.html" %}
+{% load static %}
 
-    <h1>Página do Registro de Ocorrências</h1>
-    <p>O sistema está funcionando corretamente!</p>
-</body>
-</html>
+{% block title %}Registro de Ocorrências{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <span class="tag">Gestão do turno</span>
+        <h1>Registro de <span>Ocorrências</span></h1>
+        <p>Acompanhe e registre eventos, avisos ou incidentes ocorridos no condomínio.</p>
+        <div class="quick">
+            <a href="{% url 'portaria:pagina_inicial' %}">Voltar para a página inicial</a>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="section-title">
+        <div>
+            <h2>Nova ocorrência</h2>
+            <small>Preencha os detalhes do relato</small>
+        </div>
+    </div>
+
+    <article class="card card--ocorrencias">
+        <form method="post">
+            {% csrf_token %}
+            <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                <div>
+                    <label for="categoria"><strong>Categoria</strong></label><br>
+                    <select id="categoria" name="categoria" required style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
+                        <option value="Barulho">Barulho</option>
+                        <option value="Segurança">Segurança</option>
+                        <option value="Manutenção">Manutenção</option>
+                        <option value="Convivência">Convivência</option>
+                        <option value="Outro">Outro</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="local_unidade"><strong>Local / Unidade</strong></label><br>
+                    <input type="text" id="local_unidade" name="local_unidade" placeholder="Ex: Bloco C - Apto 401 ou Garagem" required style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
+                </div>
+
+                <div>
+                    <label for="status"><strong>Status</strong></label><br>
+                    <select id="status" name="status" required style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
+                        <option value="Aberta">Aberta</option>
+                        <option value="Em andamento">Em andamento</option>
+                        <option value="Resolvida">Resolvida</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="margin-top: 1rem;">
+                <label for="descricao"><strong>Descrição da ocorrência</strong></label><br>
+                <textarea id="descricao" name="descricao" rows="4" placeholder="Descreva o que aconteceu, horários e envolvidos..." required style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;"></textarea>
+            </div>
+
+            <div style="margin-top: 1.2rem;">
+                <button type="submit" style="padding: 0.7rem 1.4rem; cursor: pointer;">Registrar ocorrência</button>
+            </div>
+        </form>
+    </article>
+</section>
+
+<section style="margin-top: 2rem;">
+    <div class="section-title">
+        <div>
+            <h2>Ocorrências relatadas</h2>
+            <small>Histórico recente do turno</small>
+        </div>
+    </div>
+
+    <article class="card">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 1px solid #ddd;">
+                    <th style="padding: 0.75rem;">Horário</th>
+                    <th style="padding: 0.75rem;">Categoria</th>
+                    <th style="padding: 0.75rem;">Local / Unidade</th>
+                    <th style="padding: 0.75rem;">Descrição</th>
+                    <th style="padding: 0.75rem;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ocorrencia in ocorrencias %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 0.75rem;">{{ ocorrencia.horario }}</td>
+                    <td style="padding: 0.75rem;"><span class="pill">{{ ocorrencia.categoria }}</span></td>
+                    <td style="padding: 0.75rem;">{{ ocorrencia.local_unidade }}</td>
+                    <td style="padding: 0.75rem;">{{ ocorrencia.descricao }}</td>
+                    <td style="padding: 0.75rem;"><strong>{{ ocorrencia.status }}</strong></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="padding: 1rem; text-align: center;">Nenhuma ocorrência registrada até o momento.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </article>
+</section>
+{% endblock %}
