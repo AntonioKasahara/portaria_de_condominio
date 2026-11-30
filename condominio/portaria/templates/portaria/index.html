@@ -4,11 +4,12 @@
 {% block title %}Início{% endblock %}
 
 {% block content %}
+{# HERO: bloco de destaque com saudação, status do sistema e links de atalho #}
 <section class="hero">
     <div>
-        <span class="tag">Sistema ativo</span>
+        <span class="tag"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Sistema ativo</span>
         <h1>Bem-vindo à <span>Portaria</span></h1>
-        <p>Painel de controle do condomínio. Acompanhe entregas, entradas e ocorrências.</p>
+        <p>Painel de controle do condomínio. Acompanhe entregas, entradas verificadas e ocorrências registradas em um só lugar.</p>
         <div class="quick">
             <a href="{% url 'portaria:verificacao_entradas' %}">Verificar entradas</a>
             <a href="{% url 'portaria:cadastro_entregas' %}">Registrar entrega</a>
@@ -19,51 +20,77 @@
     </div>
 </section>
 
+{# DASHBOARD: cartões com números atualizados do banco de dados #}
 <section>
     <div class="section-title">
+        <i class="fa-solid fa-gauge-high" aria-hidden="true"></i>
         <div>
             <h2>Resumo de hoje</h2>
-            <small>Dados em tempo real do banco de dados</small>
+            <small>Dados em tempo real do painel</small>
         </div>
     </div>
     <div class="dashboard">
+        {# Cartão 1: Entregas realizadas #}
         <article class="card card--entregas">
-            <div class="card-top"><span class="pill">Entregas</span></div>
+            <div class="card-top">
+                <span class="card-icon"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i></span>
+                <span class="pill">Entregas</span>
+            </div>
             <h3>Entregas realizadas</h3>
             <p class="number">{{ total_entregas }}</p>
             <p class="note">Pacotes e correspondências recebidos hoje na portaria.</p>
         </article>
+
+        {# Cartão 2: Entradas verificadas com detalhamento #}
         <article class="card card--entradas">
-            <div class="card-top"><span class="pill">Total: {{ total_entradas }}</span></div>
+            <div class="card-top">
+                <span class="card-icon"><i class="fa-solid fa-door-open" aria-hidden="true"></i></span>
+                <span class="pill">Total: {{ total_entradas }}</span>
+            </div>
             <h3>Entradas verificadas</h3>
             <ul class="breakdown">
-                <li>Moradores <strong>{{ entradas_moradores }}</strong></li>
-                <li>Veículos <strong>{{ entradas_veiculos }}</strong></li>
-                <li>Visitantes <strong>{{ entradas_visitantes }}</strong></li>
+                <li><i class="fa-solid fa-user" aria-hidden="true"></i> Moradores <strong>{{ entradas_moradores }}</strong></li>
+                <li><i class="fa-solid fa-car" aria-hidden="true"></i> Veículos <strong>{{ entradas_veiculos }}</strong></li>
+                <li><i class="fa-solid fa-person" aria-hidden="true"></i> Visitantes <strong>{{ entradas_visitantes }}</strong></li>
             </ul>
         </article>
+
+        {# Cartão 3: Ocorrências relatadas #}
         <article class="card card--ocorrencias">
-            <div class="card-top"><span class="pill">Acompanhar</span></div>
+            <div class="card-top">
+                <span class="card-icon"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>
+                <span class="pill">Acompanhar</span>
+            </div>
             <h3>Ocorrências relatadas</h3>
             <p class="number">{{ total_ocorrencias }}</p>
             <p class="note">Registros feitos pela equipe durante o dia.</p>
         </article>
+
+        {# Cartão 4: Moradores cadastrados #}
         <article class="card card--moradores">
-            <div class="card-top"><span class="pill">Total: {{ total_moradores }}</span></div>
+            <div class="card-top">
+                <span class="card-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
+                <span class="pill">Total: {{ total_moradores }}</span>
+            </div>
             <h3>Moradores cadastrados</h3>
             <ul class="breakdown">
-                <li>Proprietários <strong>{{ moradores_proprietarios }}</strong></li>
-                <li>Inquilinos <strong>{{ moradores_inquilinos }}</strong></li>
-                <li>Dependentes <strong>{{ moradores_dependentes }}</strong></li>
+                <li><i class="fa-solid fa-house-user" aria-hidden="true"></i> Proprietários <strong>{{ moradores_proprietarios }}</strong></li>
+                <li><i class="fa-solid fa-key" aria-hidden="true"></i> Inquilinos <strong>{{ moradores_inquilinos }}</strong></li>
+                <li><i class="fa-solid fa-user-group" aria-hidden="true"></i> Dependentes <strong>{{ moradores_dependentes }}</strong></li>
             </ul>
         </article>
+
+        {# Cartão 5: Funcionários cadastrados #}
         <article class="card card--funcionarios">
-            <div class="card-top"><span class="pill">Total: {{ total_funcionarios }}</span></div>
+            <div class="card-top">
+                <span class="card-icon"><i class="fa-solid fa-id-badge" aria-hidden="true"></i></span>
+                <span class="pill">Total: {{ total_funcionarios }}</span>
+            </div>
             <h3>Funcionários cadastrados</h3>
             <ul class="breakdown">
-                <li>Ativos <strong>{{ funcionarios_ativos }}</strong></li>
-                <li>Férias <strong>{{ funcionarios_ferias }}</strong></li>
-                <li>Afastados <strong>{{ funcionarios_afastados }}</strong></li>
+                <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Ativos <strong>{{ funcionarios_ativos }}</strong></li>
+                <li><i class="fa-solid fa-umbrella-beach" aria-hidden="true"></i> Férias <strong>{{ funcionarios_ferias }}</strong></li>
+                <li><i class="fa-solid fa-user-clock" aria-hidden="true"></i> Afastados <strong>{{ funcionarios_afastados }}</strong></li>
             </ul>
         </article>
     </div>
