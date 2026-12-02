@@ -29,12 +29,14 @@
             <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
                 <div>
                     <label for="nome"><strong>Nome completo</strong></label><br>
-                    <input type="text" id="nome" name="nome" placeholder="Ex: Marcos Pereira" required style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
+                    <input type="text" id="nome" name="nome" placeholder="Ex: Marcos Pereira" required
+                        style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
                 </div>
 
                 <div>
                     <label for="documento"><strong>CPF / Matrícula</strong></label><br>
-                    <input type="text" id="documento" name="documento" placeholder="Ex: 000.000.000-00 ou MAT-012" required style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
+                    <input type="text" id="documento" name="documento" placeholder="Ex: 000.000.000-00 ou MAT-012"
+                        required style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
                 </div>
 
                 <div>
@@ -60,12 +62,14 @@
 
                 <div>
                     <label for="telefone"><strong>Telefone / Contato</strong></label><br>
-                    <input type="text" id="telefone" name="telefone" placeholder="Ex: (91) 99999-0000" required style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
+                    <input type="text" id="telefone" name="telefone" placeholder="Ex: (91) 99999-0000" required
+                        style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
                 </div>
 
                 <div>
                     <label for="status"><strong>Status</strong></label><br>
-                    <select id="status" name="status" required style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
+                    <select id="status" name="status" required
+                        style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
                         <option value="Ativo">Ativo</option>
                         <option value="Férias">Férias</option>
                         <option value="Afastado">Afastado</option>
@@ -110,11 +114,28 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="5" style="padding: 1rem; text-align: center;">Nenhum funcionário cadastrado até o momento.</td>
+                    <td colspan="5" style="padding: 1rem; text-align: center;">Nenhum funcionário cadastrado até o
+                        momento.</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </article>
 </section>
+
+{% if registro %}
+<section class="panel panel--sucesso" style="margin-top: 1.5rem;">
+    <i class="fa-solid fa-circle-check panel-icon" aria-hidden="true"></i>
+    <h2>Funcionário registrado na sessão</h2>
+    <p>Confira abaixo os dados recebidos pelo servidor (sem gravação em banco de dados):</p>
+    <ul class="resumo">
+        {% for rotulo, valor in registro %}
+        <li>
+            <span>{{ rotulo }}</span>
+            <strong>{{ valor|default:"—" }}</strong>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
 {% endblock %}

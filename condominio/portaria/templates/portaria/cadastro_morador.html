@@ -26,7 +26,9 @@
     <article class="card card--entradas">
         <form method="post">
             {% csrf_token %}
-            <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+
+            <!-- Grade fixa com os dados do morador -->
+            <div class="form-grid" style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 1.25rem;">
                 <div>
                     <label for="nome"><strong>Nome completo</strong></label><br>
                     <input type="text" id="nome" name="nome" placeholder="Ex: Roberto Almeida" required style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
@@ -55,10 +57,29 @@
                         <option value="Dependente">Dependente</option>
                     </select>
                 </div>
+            </div>
 
-                <div>
-                    <label for="placa_veiculo"><strong>Placa do veículo</strong></label><br>
-                    <input type="text" id="placa_veiculo" name="placa_veiculo" placeholder="Ex: ABC-1D23 (opcional)" style="width: 100%; padding: 0.6rem; margin-top: 0.3rem;">
+            <!-- Seletor condicional de veículo via CSS puro (:checked ~) -->
+            <p class="form-subtitle"><strong>Possui veículo?</strong></p>
+
+            <input class="tipo-input" type="radio" name="possui_veiculo" id="possui-veiculo-nao" value="nao" checked>
+            <input class="tipo-input" type="radio" name="possui_veiculo" id="possui-veiculo-sim" value="sim">
+
+            <div class="veiculo-linha">
+                <div class="tipos-labels">
+                    <label for="possui-veiculo-nao">Não possui</label>
+                    <label for="possui-veiculo-sim">Sim, informar veículo</label>
+                </div>
+
+                <div class="form-section" id="sec-veiculo-morador">
+                    <label for="placa_veiculo"><strong>Placa do veículo:</strong></label>
+                    <input type="text" id="placa_veiculo" name="placa_veiculo" placeholder="Ex: ABC-1D23">
+
+                    <label for="modelo_veiculo"><strong>Modelo:</strong></label>
+                    <input type="text" id="modelo_veiculo" name="modelo_veiculo" placeholder="Ex: HB20">
+
+                    <label for="cor_veiculo"><strong>Cor:</strong></label>
+                    <input type="text" id="cor_veiculo" name="cor_veiculo" placeholder="Ex: Branco">
                 </div>
             </div>
 
@@ -95,7 +116,16 @@
                     <td style="padding: 0.75rem;">{{ morador.unidade }}</td>
                     <td style="padding: 0.75rem;"><span class="pill">{{ morador.tipo_morador }}</span></td>
                     <td style="padding: 0.75rem;">{{ morador.telefone }}</td>
-                    <td style="padding: 0.75rem;">{{ morador.placa_veiculo }}</td>
+                    <td style="padding: 0.75rem;">
+                        {% if morador.placa_veiculo %}
+                            {{ morador.placa_veiculo }}
+                            {% if morador.modelo_veiculo or morador.cor_veiculo %}
+                                — {{ morador.modelo_veiculo }}{% if morador.modelo_veiculo and morador.cor_veiculo %} {% endif %}{{ morador.cor_veiculo }}
+                            {% endif %}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
                 </tr>
                 {% empty %}
                 <tr>

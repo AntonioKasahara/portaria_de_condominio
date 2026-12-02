@@ -1,4 +1,5 @@
 from datetime import datetime
+from urllib import request
 from django.shortcuts import render, redirect
 
 from django.shortcuts import redirect, render
@@ -77,6 +78,8 @@ def registro_ocorrencias(request):
     return render(request, "portaria/registro_ocorrencias.html", {"ocorrencias": ocorrencias})
 
 
+
+
 def cadastro_entregas(request):
     if request.method == "POST":
         acao = request.POST.get("acao")
@@ -117,6 +120,7 @@ def cadastro_morador(request):
 
 
 def cadastro_funcionarios(request):
+    registro = None
     if request.method == "POST":
         Funcionario.objects.create(
             nome=request.POST.get("nome", "").strip(),
@@ -129,4 +133,4 @@ def cadastro_funcionarios(request):
         return redirect("portaria:cadastro_funcionarios")
 
     funcionarios = Funcionario.objects.all()
-    return render(request, "portaria/cadastro_funcionarios.html", {"funcionarios": funcionarios})
+    return render(request, "portaria/cadastro_funcionarios.html", {"funcionarios": funcionarios, "registro": registro})
