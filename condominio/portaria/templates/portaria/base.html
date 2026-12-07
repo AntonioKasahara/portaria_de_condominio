@@ -23,7 +23,17 @@
 </nav>
 </header>
 <main class="container">
+{% if messages %}
+{% for msg in messages %}
+<div class="panel panel--sucesso" style="margin-bottom: 1.5rem; padding: 
+1rem 1.4rem;">
+<strong><i class="fa-solid fa-circle-check"></i> {{ msg }}</strong>
+</div>
+{% endfor %}
+{% endif %}
 {% block content %}{% endblock %}
+</main>
+
 </main>
 <footer class="footer">
     <i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Sistema Portaria — Controle Condominial
