@@ -564,3 +564,37 @@ ADAPTAÇÕES PARA TELAS MENORES (ATÉ 900px)
 .btn-sm--danger {
   background: var(--rosa);
 }
+
+.data-list {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+  background: var(--branco);
+}
+
+.data-list th,
+.data-list td {
+  padding: 0.75rem;
+  border: 2px solid var(--preto);
+  text align: left;
+  font-size: 0.9rem;
+}
+
+.data-list th {
+  background: var(--verde);
+  color: var(--branco);
+}
+
+.btn-sm {
+  padding: 0.35rem 0.7rem;
+  border: 2px solid var(--preto);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--amarelo-claro);
+}
+
+.btn-sm--danger {
+  background: var(--rosa);
+}

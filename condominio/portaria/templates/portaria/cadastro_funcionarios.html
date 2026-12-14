@@ -124,18 +124,34 @@
 </section>
 
 {% if registro %}
-<section class="panel panel--sucesso" style="margin-top: 1.5rem;">
-    <i class="fa-solid fa-circle-check panel-icon" aria-hidden="true"></i>
-    <h2>Funcionário registrado na sessão</h2>
-    <p>Confira abaixo os dados recebidos pelo servidor (sem gravação em banco de dados):</p>
-    <ul class="resumo">
-        {% for rotulo, valor in registro %}
-        <li>
-            <span>{{ rotulo }}</span>
-            <strong>{{ valor|default:"—" }}</strong>
-        </li>
-        {% endfor %}
-    </ul>
-</section>
-{% endif %}
-{% endblock %}
+<section class="panel" style="margin-top: 1.5rem;">
+    <h2>Funcionários cadastrados ({{ funcionarios|length }})</h2>
+    <table class="data-list">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Cargo</th>
+                <th>Turno</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for f in funcionarios %}
+            <tr>
+                <td>{{ f.nome }}</td>
+                <td>{{ f.cargo }}</td>
+                <td>{{ f.turno|default:"—" }}
+                </td>
+                <td>
+                    <a class="btn-sm" href="{% url 'portaria:editar-funcionario' f.pk %}">Editar</a>
+                    <form method="post" action="{% url 'portaria:excluir-funcionario' f.pk %}" style="display:inline;">
+                        {% csrf_token %} <button type="submit" class="btn-sm btn-sm--danger">Excluir</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}<tr>
+                <td colspan="4">Nenhum funcionário cadastrado.</td>
+            </tr>{% endfor %}
+        </tbody>
+    </table>
+</section {% endif %} {% endblock %}

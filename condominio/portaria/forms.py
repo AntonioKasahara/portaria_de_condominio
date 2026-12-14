@@ -4,7 +4,7 @@ from .models import Entrega, Entrada, Funcionario, Morador, Ocorrencia
 class EntregaForm(forms.ModelForm): 
     class Meta:
         model = Entrega
-        fields = ['tipo', 'nome', 'documento_placa', 'destino']
+        fields = ['destinatario', 'unidade', 'tipo_volume', 'codigo_rastreio', 'status']
 
 class OcorrenciaForm(forms.ModelForm):
     class Meta:

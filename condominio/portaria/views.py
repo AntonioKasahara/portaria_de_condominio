@@ -1,12 +1,9 @@
-from datetime import datetime
-from urllib import request
-from django.shortcuts import render, redirect
-
-from django.shortcuts import redirect, render
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from .forms import EntregaForm, FuncionarioForm, MoradorForm, OcorrenciaForm
 from .models import Entrega, Entrada, Funcionario, Morador, Ocorrencia
-from django.shortcuts import get_object_or_404, redirect, render
 
 
 def pagina_inicial(request):
@@ -20,13 +17,11 @@ def pagina_inicial(request):
     total_entradas = entradas_hoje.count()
     total_ocorrencias = Ocorrencia.objects.filter(criado_em__date=hoje).count()
 
-    # Contagens de moradores cadastrados
     total_moradores = Morador.objects.count()
     moradores_proprietarios = Morador.objects.filter(tipo_morador="Proprietário").count()
     moradores_inquilinos = Morador.objects.filter(tipo_morador="Inquilino").count()
     moradores_dependentes = Morador.objects.filter(tipo_morador="Dependente").count()
 
-    # Contagens de funcionários cadastrados
     total_funcionarios = Funcionario.objects.count()
     funcionarios_ativos = Funcionario.objects.filter(status="Ativo").count()
     funcionarios_ferias = Funcionario.objects.filter(status="Férias").count()
@@ -50,6 +45,7 @@ def pagina_inicial(request):
     }
     return render(request, "portaria/index.html", contexto)
 
+
 def verificacao_entradas(request):
     if request.method == "POST":
         Entrada.objects.create(
@@ -58,6 +54,7 @@ def verificacao_entradas(request):
             documento_placa=request.POST.get("documento_placa", "").strip() or "-",
             destino=request.POST.get("destino", "").strip(),
         )
+        messages.success(request, "Entrada registrada com sucesso.")
         return redirect("portaria:verificacao_entradas")
 
     entradas = Entrada.objects.all()[:50]
@@ -65,72 +62,109 @@ def verificacao_entradas(request):
 
 
 def registro_ocorrencias(request):
+    form = OcorrenciaForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Ocorrência registrada no livro do turno!")
+        return redirect("portaria:registro-ocorrencias")
+    abertas = Ocorrencia.objects.filter(resolvida=False).order_by("-data_registro")
+    resolvidas = Ocorrencia.objects.filter(resolvida=True).order_by("-data_registro")[:10]
+    return render(
+        request,
+        "portaria/registro_ocorrencias.html",
+        {"form": form, "abertas": abertas, "resolvidas": resolvidas},
+    )
+
+
+def resolver_ocorrencia(request, pk):
     if request.method == "POST":
-        Ocorrencia.objects.create(
-            categoria=request.POST.get("categoria", "Outro"),
-            local_unidade=request.POST.get("local_unidade", "").strip(),
-            status=request.POST.get("status", "Aberta"),
-            descricao=request.POST.get("descricao", "").strip(),
-        )
-        return redirect("portaria:registro_ocorrencias")
-
-    ocorrencias = Ocorrencia.objects.all()[:50]
-    return render(request, "portaria/registro_ocorrencias.html", {"ocorrencias": ocorrencias})
-
-
+        ocorrencia = get_object_or_404(Ocorrencia, pk=pk)
+        ocorrencia.resolvida = True
+        ocorrencia.save(update_fields=["resolvida"])
+        messages.success(request, "Ocorrência encerrada com sucesso.")
+    return redirect("portaria:registro-ocorrencias")
 
 
 def cadastro_entregas(request):
+    form = EntregaForm(request.POST or None)
     if request.method == "POST":
-        acao = request.POST.get("acao")
+        if form.is_valid():
+            entrega = form.save(commit=False)
+            entrega.retirada = False
+            entrega.status = "Aguardando retirada"
+            entrega.save()
+            messages.success(request, "Encomenda registrada na portaria!")
+            return redirect("portaria:cadastro-entregas")
+        messages.error(request, "Confira os campos do formulário.")
 
-        if acao == "marcar_entregue":
-            entrega = get_object_or_404(Entrega, pk=request.POST.get("entrega_id"))
-            entrega.status = "Entregue"
-            entrega.save(update_fields=["status"])
-            return redirect("portaria:cadastro_entregas")
-
-        Entrega.objects.create(
-            destinatario=request.POST.get("destinatario", "").strip(),
-            unidade=request.POST.get("unidade", "").strip(),
-            tipo_volume=request.POST.get("tipo_volume", "Caixa / Pacote"),
-            codigo_rastreio=request.POST.get("codigo_rastreio", "").strip() or "-",
-            status="Aguardando retirada",
-        )
-        return redirect("portaria:cadastro_entregas")
-
+    pendentes = Entrega.objects.filter(retirada=False).order_by("-data_recebimento")
+    retiradas = Entrega.objects.filter(retirada=True).order_by("-data_recebimento")[:10]
     entregas = Entrega.objects.all()[:50]
-    return render(request, "portaria/cadastro_entregas.html", {"entregas": entregas})
+    return render(
+        request,
+        "portaria/cadastro_entregas.html",
+        {
+            "form": form,
+            "pendentes": pendentes,
+            "retiradas": retiradas,
+            "entregas": entregas,
+        },
+    )
 
 
-def cadastro_morador(request):
+def retirar_entrega(request, pk):
     if request.method == "POST":
-        Morador.objects.create(
-            nome=request.POST.get("nome", "").strip(),
-            documento=request.POST.get("documento", "").strip(),
-            unidade=request.POST.get("unidade", "").strip(),
-            telefone=request.POST.get("telefone", "").strip(),
-            tipo_morador=request.POST.get("tipo_morador", "Proprietário"),
-            placa_veiculo=request.POST.get("placa_veiculo", "").strip() or "-",
-        )
-        return redirect("portaria:cadastro_morador")
-
-    moradores = Morador.objects.all()
-    return render(request, "portaria/cadastro_morador.html", {"moradores": moradores})
+        entrega = get_object_or_404(Entrega, pk=pk)
+        entrega.retirada = True
+        entrega.save(update_fields=["retirada"])
+        messages.success(request, f"Entrega de {entrega.morador} marcada como retirada.")
+    return redirect("portaria:cadastro-entregas")
 
 
-def cadastro_funcionarios(request):
-    registro = None
+def cadastro_funcionarios(request, pk=None):
+    instancia = get_object_or_404(Funcionario, pk=pk) if pk else None
+    form = FuncionarioForm(request.POST or None, instance=instancia)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Dados do funcionário salvos com sucesso!")
+        return redirect("portaria:cadastro-funcionarios")
+    funcionarios = Funcionario.objects.all().order_by("nome")
+    return render(
+        request,
+        "portaria/cadastro_funcionarios.html",
+        {"form": form, "funcionarios": funcionarios, "editando": instancia},
+    )
+
+
+def excluir_funcionario(request, pk):
     if request.method == "POST":
-        Funcionario.objects.create(
-            nome=request.POST.get("nome", "").strip(),
-            documento=request.POST.get("documento", "").strip(),
-            cargo=request.POST.get("cargo", "Porteiro"),
-            turno=request.POST.get("turno", "Manhã"),
-            telefone=request.POST.get("telefone", "").strip(),
-            status=request.POST.get("status", "Ativo"),
-        )
-        return redirect("portaria:cadastro_funcionarios")
+        get_object_or_404(Funcionario, pk=pk).delete()
+        messages.success(request, "Funcionário removido do sistema.")
+    return redirect("portaria:cadastro-funcionarios")
 
-    funcionarios = Funcionario.objects.all()
-    return render(request, "portaria/cadastro_funcionarios.html", {"funcionarios": funcionarios, "registro": registro})
+
+def cadastro_morador(request, pk=None):
+    instancia = get_object_or_404(Morador, pk=pk) if pk else None
+    form = MoradorForm(request.POST or None, instance=instancia)
+    if request.method == "POST" and form.is_valid():
+        morador = form.save(commit=False)
+        morador.possui_veiculo = request.POST.get("morador_possui_veiculo") == "sim"
+        if not morador.possui_veiculo:
+            morador.placa = ""
+            morador.modelo_cor = ""
+        morador.save()
+        messages.success(request, "Dados do morador salvos com sucesso!")
+        return redirect("portaria:cadastro-morador")
+    moradores = Morador.objects.all().order_by("unidade", "nome")
+    return render(
+        request,
+        "portaria/cadastro_morador.html",
+        {"form": form, "moradores": moradores, "editando": instancia},
+    )
+
+
+def excluir_morador(request, pk):
+    if request.method == "POST":
+        get_object_or_404(Morador, pk=pk).delete()
+        messages.success(request, "Morador removido do sistema.")
+    return redirect("portaria:cadastro-morador")

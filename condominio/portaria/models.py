@@ -57,7 +57,6 @@ class Ocorrencia(models.Model):
     def horario(self):
         return timezone.localtime(self.criado_em).strftime("%H:%M")
 
-
 class Entrega(models.Model):
     TIPO_VOLUME_CHOICES = [
         ("Caixa / Pacote", "Caixa / Pacote"),
@@ -70,11 +69,29 @@ class Entrega(models.Model):
         ("Entregue", "Entregue"),
     ]
 
-    destinatario = models.CharField(max_length=120)
-    unidade = models.CharField(max_length=120)
-    tipo_volume = models.CharField(max_length=40, choices=TIPO_VOLUME_CHOICES, default="Caixa / Pacote")
+    morador = models.ForeignKey(
+        "Morador",
+        on_delete=models.PROTECT,
+        related_name="entregas",
+        null=True,
+        blank=True,
+    )
+    destinatario = models.CharField(max_length=120, blank=True)
+    unidade = models.CharField(max_length=120, blank=True)
+    tipo_volume = models.CharField(
+        max_length=40,
+        choices=TIPO_VOLUME_CHOICES,
+        default="Caixa / Pacote",
+    )
+    transportadora = models.CharField(max_length=80, blank=True, default="")
     codigo_rastreio = models.CharField(max_length=80, blank=True, default="-")
-    status = models.CharField(max_length=30, choices=STATUS_CHOICES, default="Aguardando retirada")
+    status = models.CharField(
+        max_length=30,
+        choices=STATUS_CHOICES,
+        default="Aguardando retirada",
+    )
+    retirada = models.BooleanField(default=False)
+    data_recebimento = models.DateTimeField(auto_now_add=True)
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
